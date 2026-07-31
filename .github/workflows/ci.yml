@@ -1,0 +1,32 @@
+name: Qafila Web CI
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      # قيمة وهمية تكفي لنجاح البناء في CI (لا تحتاج API فعلي يعمل فقط للتحقق من صحة البناء)
+      NEXT_PUBLIC_API_URL: https://api.qafila.example.com/api
+      NEXT_PUBLIC_MOYASAR_PUBLISHABLE_KEY: pk_test_ci_placeholder
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: تثبيت الحزم
+        run: npm ci
+
+      - name: فحص أنواع TypeScript
+        run: npx tsc --noEmit
+
+      - name: بناء المشروع
+        run: npm run build
